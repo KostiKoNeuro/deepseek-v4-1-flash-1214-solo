@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><!-- kostya-guard v1 --><script>/*! kostya-guard v1 · © 2026 Ботанутый Костя · All rights reserved · Original: https://rating.kostya.app · See LICENSE */
+(function () {
+  var OK = /^((?:[a-z0-9-]+\.)*kostya\.app|kostikoneuro\.github\.io|localhost|127\.0\.0\.1|\[::1\]|::1|[a-z0-9-]+\.localhost)$/i;
+  function good(h) { return !h || OK.test(h); }
+  function host(u) { try { return u && u !== 'null' ? new URL(u).hostname : ''; } catch (e) { return ''; } }
+  var L = location, bad = !(L.protocol === 'file:' || good(L.hostname));
+  try {
+    var A = L.ancestorOrigins;
+    if (A) for (var i = 0; i < A.length; i++) if (!good(host(A[i]))) bad = true;
+  } catch (e) {}
+  try { if (!bad && window.top !== window && !good(host(document.referrer))) bad = true; } catch (e) {}
+  if (!bad) return;
+  try { window.stop(); } catch (e) {}
+  var ru = /^ru|^uk|^be|^kk/i.test(navigator.language || ''), url = 'https://rating.kostya.app/';
+  var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>rating.kostya.app</title></head>' +
+    '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f1630;color:#fff;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center">' +
+    '<div style="max-width:520px;padding:32px"><div style="font-size:48px">🎮</div>' +
+    '<h1 style="font-size:26px;margin:12px 0">' + (ru ? 'Оригинал игры — на rating.kostya.app' : 'The original game is on rating.kostya.app') + '</h1>' +
+    '<p style="opacity:.8">' + (ru ? 'Эту игру сделали для канала «Ботанутый Костя». Копировать и перезаливать её на другие сайты нельзя. Играть бесплатно можно на оригинальном сайте.'
+      : 'This game was made for the «Ботанутый Костя» channel. Copying or re-uploading it to other sites is not allowed. Play it for free on the original site.') + '</p>' +
+    '<a href="' + url + '" target="_top" rel="noopener" style="display:inline-block;margin-top:16px;padding:12px 22px;border-radius:12px;background:#ffcc33;color:#0f1630;font-weight:700;text-decoration:none">' +
+    (ru ? 'Играть на rating.kostya.app' : 'Play on rating.kostya.app') + '</a></div></body></html>';
+  function show() { try { document.documentElement.innerHTML = html.replace(/^<!doctype html><html>|<\/html>$/g, ''); } catch (e) { document.write(html); } }
+  show();
+  document.addEventListener('DOMContentLoaded', show);
+  window.addEventListener('load', show);
+  throw new Error('kostya-guard: not allowed on ' + L.hostname);
+})();</script><!-- /kostya-guard -->
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="MIRAGE BAY: OVERDRIVE — a neon-soaked GTA-style 3D crime demo that runs entirely in your browser." />
+<title>MIRAGE BAY: OVERDRIVE — A Neon Crime Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd27a'/%3E%3Cstop offset='.55' stop-color='%23ff7a3d'/%3E%3Cstop offset='1' stop-color='%23ff3d8d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23070b16'/%3E%3Ccircle cx='32' cy='34' r='20' fill='url(%23g)'/%3E%3Crect x='10' y='38' width='44' height='4' fill='%23070b16'/%3E%3Crect x='12' y='46' width='40' height='3' fill='%23070b16'/%3E%3Cpath d='M8 52h48' stroke='%2322e6ff' stroke-width='3'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div id="app">
+  <div id="viewport"></div>
+  <div id="fx-vignette"></div>
+  <div id="fx-speed"></div>
+  <div id="fx-flash"></div>
+
+  <!-- ============================= HUD ============================= -->
+  <div id="hud" class="hidden">
+    <div id="hud-mission" class="hud-panel">
+      <div class="m-eyebrow"><span class="m-diamond"></span><span id="mission-chapter">CHAPTER 1 · SPECIAL DELIVERY</span></div>
+      <div id="mission-title">Steal a car</div>
+      <div id="mission-desc">Any ride will do. Bring it to Pier 9.</div>
+      <div id="mission-dist"><span class="md-arrow">➤</span><span id="mission-dist-val">— m</span><span id="mission-timer"></span></div>
+    </div>
+
+    <div id="hud-status">
+      <div id="wanted-wrap">
+        <div id="wanted-stars" aria-label="Wanted level"></div>
+        <div id="lockdown-tag" class="hidden">LOCKDOWN</div>
+      </div>
+      <div id="hud-money"><span class="cur">$</span><span id="money-val">124</span></div>
+      <div id="hud-meta"><span id="hud-clock">7:42 PM</span><span class="sep">/</span><span id="hud-district">OLD TOWN</span></div>
+    </div>
+
+    <div id="radar-wrap">
+      <div class="radar-ring"></div>
+      <canvas id="radar" width="380" height="380"></canvas>
+      <div id="radar-north">N</div>
+      <div id="radar-district">MIRAGE BAY</div>
+    </div>
+
+    <div id="hud-vehicle" class="hud-panel hidden">
+      <div class="veh-top"><span id="veh-name">PICO</span><span id="veh-class">HATCHBACK</span></div>
+      <div class="veh-mid">
+        <div class="veh-speed"><span id="veh-speed">0</span><span class="unit">KM/H</span></div>
+        <div class="veh-gear-wrap"><div class="mini-label">GEAR</div><div id="veh-gear">N</div></div>
+        <div class="veh-bars">
+          <div class="mini-label">CONDITION</div>
+          <div class="bar"><div id="veh-health" class="fill"></div></div>
+          <div class="mini-label od-label"><span class="od-key">Q</span> OVERDRIVE</div>
+          <div class="bar od-bar"><div id="od-fill" class="fill"></div></div>
+        </div>
+      </div>
+      <div id="radio-block">
+        <div class="radio-top"><span class="radio-onair"><i></i> ON AIR</span><span id="radio-station">MIRAGE FM 98.6</span><span id="radio-next">R · NEXT</span></div>
+        <div id="radio-ticker">Neon Coast — synthwave for the criminally inclined</div>
+      </div>
+    </div>
+
+    <div id="hud-onfoot" class="hud-panel hidden">
+      <div class="of-label">ON FOOT</div>
+      <div class="of-bar"><div class="mini-label">RICO VEGA</div><div class="bar"><div id="hero-health" class="fill"></div></div></div>
+      <div id="od-onfoot"><span class="od-key">Q</span> OVERDRIVE <b>·</b> <span class="dim">find a ride</span></div>
+    </div>
+
+    <div id="hud-prompt"></div>
+
+    <div id="radio-mini" class="hidden"><span class="rm-station" id="radio-mini-station">MIRAGE FM 98.6</span><span class="rm-text" id="radio-mini-text"></span></div>
+
+    <div id="dialogue" class="hidden">
+      <div id="dlg-speaker">MIKA</div>
+      <div id="dlg-body"><span id="dlg-text"></span><span id="dlg-caret">▌</span></div>
+    </div>
+
+    <div id="toasts"></div>
+
+    <div id="banner">
+      <div id="banner-small"></div>
+      <div id="banner-big"></div>
+      <div id="banner-rule"></div>
+      <div id="banner-sub"></div>
+    </div>
+
+    <div id="hud-corner-hint"><span class="key">M</span> MAP <span class="key">ESC</span> PAUSE</div>
+  </div>
+
+  <!-- ============================= INTRO CINEMA ============================= -->
+  <div id="cinema" class="hidden">
+    <div class="cine-bar top"></div>
+    <div class="cine-bar bottom"></div>
+    <div id="cine-cap"><div class="cine-kicker" id="cine-kicker"></div><div class="cine-line" id="cine-line"></div></div>
+    <div id="cine-skip"><span class="key">SPACE</span> SKIP</div>
+  </div>
+
+  <!-- ============================= TITLE ============================= -->
+  <div id="title-screen">
+    <div class="title-shade"></div>
+    <div class="title-grain"></div>
+    <header class="title-top">
+      <div class="tag"><span class="badge-dot"></span> MIRAGE BAY POLICE DEPT. <span class="slash">//</span> CRIME SIMULATION DEMO</div>
+      <div class="build">BUILD 0.9 <span class="slash">/</span> GOLDEN HOUR</div>
+    </header>
+
+    <main class="title-main">
+      <div class="logo-wrap">
+        <div class="logo-pre"><span class="pre-line"></span> A NEON-SOAKED CRIME STORY <span class="pre-line"></span></div>
+        <div class="logo-stage">
+          <div class="sun-disc"></div>
+          <h1 class="logo">
+            <span class="logo-mirage">MIRAGE</span>
+            <span class="logo-bay">BAY</span>
+          </h1>
+        </div>
+        <div class="logo-overdrive"><span class="od-line"></span><span class="od-text">OVERDRIVE</span><span class="od-line"></span></div>
+        <p class="tagline">Steal the city. Outrun the law. <em>Flip the switch.</em></p>
+      </div>
+
+      <div class="title-actions">
+        <button id="btn-start" class="btn btn-primary" type="button">
+          <span class="btn-key">ENTER</span>
+          <span class="btn-body"><strong>START THE JOB</strong><small>Story mission · “Special Delivery”</small></span>
+          <span class="btn-arrow">➤</span>
+        </button>
+        <button id="btn-free" class="btn" type="button">
+          <span class="btn-key">F</span>
+          <span class="btn-body"><strong>FREE ROAM</strong><small>Sandbox · Overdrive unlocked · No rules</small></span>
+          <span class="btn-arrow">➤</span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="title-foot">
+      <div class="controls-strip">
+        <div class="ctl"><span class="keys"><i>W</i><i>A</i><i>S</i><i>D</i></span><span>MOVE / DRIVE</span></div>
+        <div class="ctl"><span class="keys"><i>MOUSE</i></span><span>LOOK</span></div>
+        <div class="ctl"><span class="keys"><i>F</i></span><span>STEAL / EXIT CAR</span></div>
+        <div class="ctl"><span class="keys"><i>SPACE</i></span><span>HANDBRAKE / JUMP</span></div>
+        <div class="ctl"><span class="keys"><i>Q</i></span><span>OVERDRIVE</span></div>
+        <div class="ctl"><span class="keys"><i>R</i></span><span>RADIO</span></div>
+        <div class="ctl"><span class="keys"><i>H</i></span><span>HORN</span></div>
+        <div class="ctl"><span class="keys"><i>SHIFT</i></span><span>SPRINT</span></div>
+      </div>
+      <div class="title-foot-row">
+        <div class="title-radio"><span class="eq"><i></i><i></i><i></i><i></i></span><span class="tr-label">NOW PLAYING</span><span id="title-station">MIRAGE FM 98.6 — “Neon Coast”</span></div>
+        <div class="title-credit">Original city · original hero · original synthwave · built with Three.js. Every pixel &amp; sound generated in code.</div>
+      </div>
+    </footer>
+
+    <div id="loading-screen">
+      <div class="load-inner">
+        <div class="load-sun"></div>
+        <div class="load-logo">MIRAGE BAY</div>
+        <div class="load-sub">OVERDRIVE</div>
+        <div class="load-bar"><div id="load-fill"></div></div>
+        <div id="load-text">WARMING UP THE NEON...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= RESULTS ============================= -->
+  <div id="results-screen" class="hidden">
+    <div class="results-shade"></div>
+    <div class="results-inner">
+      <div class="res-kicker">CHAPTER 1 COMPLETE</div>
+      <h2 class="res-title">MISSION <span>PASSED</span></h2>
+      <div class="res-mission">“SPECIAL DELIVERY” <span>·</span> <em id="res-rank">RANK S</em></div>
+      <div class="res-grid" id="res-stats"></div>
+      <div class="res-reward"><span>PAYOUT</span><strong id="res-payout">+$5,000</strong></div>
+      <p class="res-teaser" id="res-teaser">The city is yours. For now.</p>
+      <p class="res-next" id="res-next">RICO VEGA WILL RETURN IN · “MIRAGE BAY: COASTLINE JUSTICE”</p>
+      <button id="btn-continue" class="btn btn-primary btn-compact" type="button"><span class="btn-key">ENTER</span><span class="btn-body"><strong>KEEP CRUISING</strong><small>Free roam unlocked · Night shift · 5-star heat</small></span><span class="btn-arrow">➤</span></button>
+    </div>
+  </div>
+
+  <!-- ============================= FAIL / BUSTED / WASTED ============================= -->
+  <div id="fail-screen" class="hidden">
+    <div class="fail-shade"></div>
+    <div class="fail-inner">
+      <div class="fail-kicker" id="fail-kicker">MISSION FAILED</div>
+      <h2 class="fail-title" id="fail-title">BUSTED</h2>
+      <p class="fail-sub" id="fail-sub">The long arm of the law caught up with you.</p>
+      <div class="fail-actions">
+        <button id="btn-retry" class="btn btn-primary btn-compact" type="button"><span class="btn-key">ENTER</span><span class="btn-body"><strong>TRY AGAIN</strong><small id="btn-retry-sub">Restart from checkpoint</small></span><span class="btn-arrow">➤</span></button>
+        <button id="btn-fail-title" class="btn btn-compact" type="button"><span class="btn-key">T</span><span class="btn-body"><strong>TITLE</strong><small>Back to the menu</small></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= PAUSE ============================= -->
+  <div id="pause-screen" class="hidden">
+    <div class="pause-shade"></div>
+    <div class="pause-inner">
+      <div class="res-kicker">TAKE A BREATHER</div>
+      <h2 class="res-title small">PAUSED</h2>
+      <div class="pause-grid">
+        <div class="pause-card">
+          <h3>CONTROLS</h3>
+          <ul>
+            <li><span>Move / Drive</span><b>W A S D / ARROWS</b></li>
+            <li><span>Look around</span><b>MOUSE (click to capture)</b></li>
+            <li><span>Steal / Carjack / Exit</span><b>F</b></li>
+            <li><span>Handbrake / Jump</span><b>SPACE</b></li>
+            <li><span>Sprint</span><b>SHIFT</b></li>
+            <li><span>Mirage Overdrive</span><b>Q</b></li>
+            <li><span>Radio station</span><b>R</b></li>
+            <li><span>Horn</span><b>H</b></li>
+            <li><span>City map</span><b>M</b></li>
+            <li><span>Pause</span><b>ESC / P</b></li>
+          </ul>
+        </div>
+        <div class="pause-card">
+          <h3>FIELD NOTES</h3>
+          <p><b>Steal anything.</b> Parked cars, moving traffic, even police cruisers. Grand theft auto is only a crime if somebody sees you — and somebody usually sees you.</p>
+          <p><b>Lose the heat.</b> Break line of sight with every cop until the stars stop flashing. The bar on the radar ring shows how close you are to shaking them.</p>
+          <p><b>Overdrive.</b> Drift, near-miss traffic, wreck cruisers or just wait to charge it. Press <b>Q</b> to fire an EMP pulse that fries every police car within 30 metres — and boosts your ride for a few seconds.</p>
+        </div>
+      </div>
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn btn-primary btn-compact" type="button"><span class="btn-key">ESC</span><span class="btn-body"><strong>RESUME</strong><small>Back to the streets</small></span></button>
+        <button id="btn-restart-cp" class="btn btn-compact" type="button"><span class="btn-body"><strong>RESTART CHECKPOINT</strong><small>Try the mission again</small></span></button>
+        <button id="btn-pause-title" class="btn btn-compact" type="button"><span class="btn-body"><strong>QUIT TO TITLE</strong><small>Abandon this run</small></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= FULL MAP ============================= -->
+  <div id="map-screen" class="hidden">
+    <div class="map-inner">
+      <div class="map-head"><div><div class="res-kicker">CITY OF MIRAGE BAY</div><h2 class="res-title small">CITY MAP</h2></div><div class="map-legend">
+        <span><i class="lg you"></i> RICO</span><span><i class="lg cop"></i> POLICE</span><span><i class="lg obj"></i> OBJECTIVE</span><span><i class="lg truck"></i> VEX-1</span>
+      </div></div>
+      <canvas id="big-map" width="1040" height="1040"></canvas>
+      <div class="map-foot"><span><span class="key">M</span> or <span class="key">ESC</span> to close</span><span id="map-pos">—</span></div>
+    </div>
+  </div>
+</div>
+<script src="assets/game.js"></script>
+</body>
+</html>

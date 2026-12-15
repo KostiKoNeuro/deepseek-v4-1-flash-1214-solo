@@ -1,0 +1,15 @@
+{
+  "name": "mirage-bay-overdrive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MIRAGE BAY: OVERDRIVE — a neon-soaked GTA-style 3D crime demo for the browser",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=assets/game.js",
+    "watch": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=assets/game.js --watch",
+    "serve": "python -m http.server 8080"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  }
+}
